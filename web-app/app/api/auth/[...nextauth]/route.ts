@@ -1,5 +1,7 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
+import { syncUserProfile } from "../../../../lib/syncUserProfile";
+import { refreshAccessToken } from "../../../../lib/refreshAccessToken";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -11,7 +13,8 @@ export const authOptions: NextAuthOptions = {
         id_token_signed_response_alg: "ES256",
         userinfo_signed_response_alg: "ES256",
       },
-      authorization: { params: { prompt: "login" } },
+      // Bỏ prompt:"login" để silent SSO hoạt động — Keycloak sẽ
+      // tự nhận diện session đã có và bỏ qua màn hình đăng nhập.
       profile(profile) {
         return {
           id: profile.sub,
@@ -23,18 +26,84 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
+  cookies: {
+    sessionToken: {
+      name: "ecommerce.session-token",
+      options: { httpOnly: true, sameSite: "lax", path: "/", secure: false },
+    },
+    callbackUrl: {
+      name: "ecommerce.callback-url",
+      options: { sameSite: "lax", path: "/", secure: false },
+    },
+    csrfToken: {
+      name: "ecommerce.csrf-token",
+      options: { httpOnly: true, sameSite: "lax", path: "/", secure: false },
+    },
+    pkceCodeVerifier: {
+      name: "ecommerce.pkce.code_verifier",
+      options: { httpOnly: true, sameSite: "lax", path: "/", secure: false },
+    },
+    state: {
+      name: "ecommerce.state",
+      options: { httpOnly: true, sameSite: "lax", path: "/", secure: false },
+    },
+    nonce: {
+      name: "ecommerce.nonce",
+      options: { httpOnly: true, sameSite: "lax", path: "/", secure: false },
+    },
+  },
   callbacks: {
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, profile }) {
+      // Initial sign-in: capture access/refresh token + expiry
       if (account) {
         token.idToken = account.id_token;
+        token.accessToken = account.access_token;
+        token.refreshToken = account.refresh_token;
+        token.accessTokenExpires = account.expires_at
+          ? account.expires_at * 1000
+          : Date.now() + 5 * 60 * 1000;
+        token.error = undefined;
       }
       if (user) {
         token.roles = user.roles;
         token.id = user.id;
+        try {
+          await syncUserProfile({
+            sub: user.id as string,
+            email: user.email as string,
+            name: user.name ?? null,
+            preferredUsername:
+              (profile as { preferred_username?: string } | undefined)
+                ?.preferred_username ?? null,
+            roles: (user.roles as string[]) ?? [],
+            groups: [],
+          });
+        } catch (err) {
+          console.error("syncUserProfile failed:", err);
+        }
       }
-      return token;
+      if (token.error === "RefreshAccessTokenError") return token;
+      // Token vẫn còn hạn — trả về như cũ
+      const expires = token.accessTokenExpires as number | undefined;
+      if (expires && Date.now() < expires - 60_000) {
+        return token;
+      }
+      // Hết hạn (hoặc gần hết) → refresh
+      return await refreshAccessToken(token);
     },
     async session({ session, token }) {
+      if (token.error === "RefreshAccessTokenError") {
+        if (session.user) {
+          session.user.id = undefined;
+          session.user.name = undefined;
+          session.user.email = undefined;
+          session.user.image = undefined;
+          session.user.roles = [];
+        }
+        session.idToken = undefined;
+        session.error = token.error;
+        return session;
+      }
       if (session.user) {
         session.user.roles = token.roles;
         session.user.id = token.id;
@@ -42,32 +111,13 @@ export const authOptions: NextAuthOptions = {
       session.idToken = token.idToken;
       return session;
     },
-    async redirect({ baseUrl }) {
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      else if (new URL(url).origin === baseUrl) return url;
       return baseUrl;
     },
   },
-  events: {
-    async signOut({ token }) {
-      if (token.idToken && process.env.KEYCLOAK_ISSUER) {
-        try {
-          const keycloakUrl = new URL(
-            `${process.env.KEYCLOAK_ISSUER}/protocol/openid-connect/logout`
-          );
-          keycloakUrl.searchParams.set("id_token_hint", token.idToken as string);
-          
-          // Gọi Keycloak logout endpoint để invalidate session
-          await fetch(keycloakUrl.toString(), {
-            method: "GET",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          }).catch(() => {
-            // Ignore errors from Keycloak logout
-          });
-        } catch (error) {
-          console.error("Error logging out from Keycloak:", error);
-        }
-      }
-    },
-  },
+  events: {},
 };
 
 const handler = NextAuth(authOptions);

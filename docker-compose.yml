@@ -1,34 +1,59 @@
 services:
-  postgres:
+  # === Postgres dành riêng cho Keycloak (nội bộ, không expose) ===
+  postgres-keycloak:
     image: postgres:15
     environment:
       POSTGRES_DB: keycloak
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_keycloak_data:/var/lib/postgresql/data
+    # KHÔNG expose port: Keycloak nói chuyện qua docker network thôi.
+
+  # === Postgres dành cho ecommerce / seller_workspace / shoppay ===
+  postgres-app:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ecommerce
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_app_data:/var/lib/postgresql/data
+      - ./scripts/init-app-dbs.sql:/docker-entrypoint-initdb.d/init-app-dbs.sql:ro
 
   keycloak:
     image: quay.io/keycloak/keycloak:latest
-    command: start-dev --import-realm
+    entrypoint: ["/bin/bash", "/custom-entrypoint.sh"]
+    command: ["start-dev", "--import-realm"]
     environment:
       KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
-      KC_DB_USERNAME: admin
-      KC_DB_PASSWORD: password
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB_URL: jdbc:postgresql://postgres-keycloak:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      # Client secrets — realm.json reference các biến này qua ${VAR_NAME}
+      NEXTJS_APP_CLIENT_SECRET: ${NEXTJS_APP_CLIENT_SECRET}
+      SELLER_WORKSPACE_CLIENT_SECRET: ${SELLER_WORKSPACE_CLIENT_SECRET}
+      SHOPPAY_CLIENT_SECRET: ${SHOPPAY_CLIENT_SECRET}
+      BACKEND_ADMIN_CLIENT_SECRET: ${BACKEND_ADMIN_CLIENT_SECRET}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      GOOGLE_IDP_CLIENT_ID: ${GOOGLE_IDP_CLIENT_ID}
+      GOOGLE_IDP_CLIENT_SECRET: ${GOOGLE_IDP_CLIENT_SECRET}
     ports:
       - "8080:8080"
     volumes:
-      - ./keycloak/ecommerce-realm.json:/opt/keycloak/data/import/realm.json
+      # Keycloak directory-import yêu cầu tên file = {realm-name}-realm.json
+      - ./keycloak/ecommerce-realm.json:/opt/keycloak/data/import-template/ecommerce-realm-realm.json:ro
+      - ./keycloak/acme-corp-realm.json:/opt/keycloak/data/import-template/acme-corp-realm-realm.json:ro
+      - ./keycloak/entrypoint.sh:/custom-entrypoint.sh:ro
     depends_on:
-      - postgres
+      - postgres-keycloak
 
   nginx:
-    image: nginx:latest
+    image: nginx:1.27
     ports:
       - "8000:80"
     volumes:
@@ -39,4 +64,5 @@ services:
       - "host.docker.internal:host-gateway"
 
 volumes:
-  postgres_data:
+  postgres_keycloak_data:
+  postgres_app_data:
