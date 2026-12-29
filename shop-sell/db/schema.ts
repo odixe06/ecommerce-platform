@@ -11,7 +11,7 @@ import {
 
 // === Phase 1: ShopSell là SOURCE OF TRUTH cho catalog ===
 // Người bán quản lý sản phẩm ở đây; mỗi thay đổi được ký HMAC (CATALOG_SYNC_SECRET)
-// và đẩy sang ShopEcommerce qua /api/internal/catalog/*. Xem PLAN.md Phase 1.
+// và đẩy sang ShopEcommerce qua /api/internal/catalog/*. Xem docs/catalog-sync.md.
 export const products = pgTable(
   "products",
   {

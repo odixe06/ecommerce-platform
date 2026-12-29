@@ -1,4 +1,4 @@
-// Phân quyền per-platform cho Admin Portal (PLAN Phase 3, bước 4).
+// Phân quyền per-platform cho Admin Portal.
 //
 // `admin` toàn quyền. Mỗi *_admin chỉ quản lý được nhóm role trong phạm vi nền tảng
 // của mình. Đây là phân quyền ở tầng app (UI + server action enforce); Keycloak chỉ

@@ -31,3 +31,14 @@ Thumbs.db
 
 # Docker
 postgres_data/
+
+# Claude / AI agent context (chỉ giữ ở máy)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+CONTEXT.md
+AGENTS.md
+docs/agents/
+
+# Bản sao lưu do scripts/reset.sh tạo
+backup-app-*.sql
