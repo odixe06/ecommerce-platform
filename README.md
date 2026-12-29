@@ -120,13 +120,15 @@ npm --prefix shop-food run db:seed
 
 ## Slide
 
-[Keycloak.pdf](docs/demo/Keycloak.pdf): slide thuyết trình đồ án (25 trang).
+[Keycloak.pdf](https://drive.google.com/file/d/1E4Ff8QO5HFT_ijzVGLzP-XLOY-34JPL8/view) · [bản trong repo](docs/demo/Keycloak.pdf): slide thuyết trình đồ án (25 trang).
 
 ## Video demo
 
+Xem trực tiếp trên Google Drive: [thư mục KeycloakIAM_demo](https://drive.google.com/drive/folders/1dwwluJpP9hciGnkJz5bhpDUL-aVvG5Vn). Bản trong repo cần tải về để xem.
+
 ### 1. SSO và phân quyền theo role
 
-[scenario1_sso_rbac.mp4](docs/demo/scenario1_sso_rbac.mp4) (3:43)
+[scenario1_sso_rbac.mp4](https://drive.google.com/file/d/1RnCF1-mMzujqXqZ0IediEZXh1l8bIpHE/view) · [bản trong repo](docs/demo/scenario1_sso_rbac.mp4) (3:43)
 
 - Đăng nhập `buyer1` tại ShopEcommerce qua Keycloak, có nhập mã OTP.
 - Mở ShopFood: đã đăng nhập sẵn nhờ SSO, không phải nhập lại mật khẩu.
@@ -135,7 +137,7 @@ npm --prefix shop-food run db:seed
 
 ### 2. Chính sách xác thực và SMTP
 
-[scenario2_AuthenticationPolicies_SMTPServer.mp4](docs/demo/scenario2_AuthenticationPolicies_SMTPServer.mp4) (3:42)
+[scenario2_AuthenticationPolicies_SMTPServer.mp4](https://drive.google.com/file/d/111TLH9yIh-i6hKeOPi2kDvgrGKq_6n9T/view) · [bản trong repo](docs/demo/scenario2_AuthenticationPolicies_SMTPServer.mp4) (3:42)
 
 - Đăng ký tài khoản mới: mật khẩu thiếu chữ hoa và ký tự đặc biệt bị từ chối.
 - Tài khoản phải xác thực email trước khi sử dụng. Video có xem cấu hình SMTP trong Keycloak và email xác thực nhận được trong Gmail.
@@ -143,7 +145,7 @@ npm --prefix shop-food run db:seed
 
 ### 3. Đăng nhập Google và MFA
 
-[scenario3_GoogleIdentityProvider_MFA.mp4](docs/demo/scenario3_GoogleIdentityProvider_MFA.mp4) (3:08)
+[scenario3_GoogleIdentityProvider_MFA.mp4](https://drive.google.com/file/d/1lGT_AGAaRMZxOwPNDsk0PimGgRt-qdC7/view) · [bản trong repo](docs/demo/scenario3_GoogleIdentityProvider_MFA.mp4) (3:08)
 
 - Xem cấu hình Google Identity Provider trong Keycloak.
 - Đăng nhập ShopEcommerce bằng Google: tài khoản nhận role `buyer`, không cần xác thực email vì Keycloak tin cậy email từ Google.
@@ -152,7 +154,7 @@ npm --prefix shop-food run db:seed
 
 ### 4. Quản lý nhân sự bằng Active Directory
 
-[scenario4_ldap.mp4](docs/demo/scenario4_ldap.mp4) (2:48)
+[scenario4_ldap.mp4](https://drive.google.com/file/d/1TZrVQiJnkoDadHLSkDW_KKpQCuU4qgOF/view) · [bản trong repo](docs/demo/scenario4_ldap.mp4) (2:48)
 
 - Tạo user `ad-test` trên Windows Server bằng PowerShell.
 - Đăng nhập máy Windows 10 trong domain và Admin Portal bằng `ad-test`: user có role `pay_admin`, chỉ quản lý được `wallet-user` và `kyc-verified`.
@@ -160,7 +162,7 @@ npm --prefix shop-food run db:seed
 
 ### 5. Cấp role động qua KYC
 
-[scenario5_roledong_kyc.mp4](docs/demo/scenario5_roledong_kyc.mp4) (2:34)
+[scenario5_roledong_kyc.mp4](https://drive.google.com/file/d/1cgP__IdG3lJZqHl3SKAco1oDJbS_wvId/view) · [bản trong repo](docs/demo/scenario5_roledong_kyc.mp4) (2:34)
 
 - `buyer1` nộp hồ sơ KYC trong ShopPay, trạng thái "Chờ duyệt".
 - `ad-admin` duyệt hồ sơ tại Admin Portal; hệ thống gán role `kyc-verified` qua Keycloak Admin API.

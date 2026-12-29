@@ -6,14 +6,14 @@ Mỗi kịch bản nên mở trong cửa sổ ẩn danh mới. Tài khoản demo
 
 ### 1. SSO và chặn sai role
 
-Video: [scenario1_sso_rbac.mp4](demo/scenario1_sso_rbac.mp4)
+Video: [scenario1_sso_rbac.mp4](https://drive.google.com/file/d/1RnCF1-mMzujqXqZ0IediEZXh1l8bIpHE/view) · [bản trong repo](demo/scenario1_sso_rbac.mp4)
 
 1. Đăng nhập `seller1` tại ShopEcommerce, mở ShopSell: vào thẳng, không phải nhập lại mật khẩu.
 2. Đăng nhập `buyer1` rồi mở ShopSell: bị chuyển tới `/denied`.
 
 ### 2. Chính sách xác thực và SMTP
 
-Video: [scenario2_AuthenticationPolicies_SMTPServer.mp4](demo/scenario2_AuthenticationPolicies_SMTPServer.mp4). Cần chế độ localhost và [cấu hình SMTP](keycloak.md#google-và-email-smtp).
+Video: [scenario2_AuthenticationPolicies_SMTPServer.mp4](https://drive.google.com/file/d/111TLH9yIh-i6hKeOPi2kDvgrGKq_6n9T/view) · [bản trong repo](demo/scenario2_AuthenticationPolicies_SMTPServer.mp4). Cần chế độ localhost và [cấu hình SMTP](keycloak.md#google-và-email-smtp).
 
 1. Đăng ký với mật khẩu yếu: bị từ chối. Mật khẩu cần tối thiểu 8 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt.
 2. Đăng ký hợp lệ: Keycloak gửi email và chặn đăng nhập cho tới khi xác thực.
@@ -21,7 +21,7 @@ Video: [scenario2_AuthenticationPolicies_SMTPServer.mp4](demo/scenario2_Authenti
 
 ### 3. Google và MFA
 
-Video: [scenario3_GoogleIdentityProvider_MFA.mp4](demo/scenario3_GoogleIdentityProvider_MFA.mp4). Cần chế độ localhost và [cấu hình Google](keycloak.md#google-và-email-smtp).
+Video: [scenario3_GoogleIdentityProvider_MFA.mp4](https://drive.google.com/file/d/1lGT_AGAaRMZxOwPNDsk0PimGgRt-qdC7/view) · [bản trong repo](demo/scenario3_GoogleIdentityProvider_MFA.mp4). Cần chế độ localhost và [cấu hình Google](keycloak.md#google-và-email-smtp).
 
 1. Đăng nhập bằng Google tại ShopEcommerce.
 2. Mở ShopFood `/cart`: vào thẳng nhờ SSO.
@@ -29,14 +29,14 @@ Video: [scenario3_GoogleIdentityProvider_MFA.mp4](demo/scenario3_GoogleIdentityP
 
 ### 4. Thêm và xoá user trong AD
 
-Video: [scenario4_ldap.mp4](demo/scenario4_ldap.mp4). Cần [Active Directory](active-directory.md).
+Video: [scenario4_ldap.mp4](https://drive.google.com/file/d/1TZrVQiJnkoDadHLSkDW_KKpQCuU4qgOF/view) · [bản trong repo](demo/scenario4_ldap.mp4). Cần [Active Directory](active-directory.md).
 
 1. Thêm user vào group trên AD, đồng bộ LDAP, đăng nhập Admin Portal: nhận đúng role.
 2. Vô hiệu hoá user trên AD: sau tối đa khoảng 5 phút, lần refresh kế tiếp bị từ chối.
 
 ### 5. Cấp role động qua KYC
 
-Video: [scenario5_roledong_kyc.mp4](demo/scenario5_roledong_kyc.mp4)
+Video: [scenario5_roledong_kyc.mp4](https://drive.google.com/file/d/1cgP__IdG3lJZqHl3SKAco1oDJbS_wvId/view) · [bản trong repo](demo/scenario5_roledong_kyc.mp4)
 
 1. Đăng nhập `wallet1` tại ShopPay, nạp trên 5 triệu: bị yêu cầu KYC.
 2. Nộp hồ sơ tại `/kyc`.
