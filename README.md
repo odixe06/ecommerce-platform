@@ -118,9 +118,11 @@ npm --prefix shop-food run db:seed
 
 Đây là tài khoản cho môi trường local. Đổi hoặc xoá chúng trước khi đưa hệ thống ra ngoài.
 
-## Tài liệu đồ án
+## Slide
 
-Slide thuyết trình: [Keycloak.pdf](docs/demo/Keycloak.pdf) (25 trang).
+[Keycloak.pdf](docs/demo/Keycloak.pdf): slide thuyết trình đồ án (25 trang).
+
+## Video demo
 
 ### 1. SSO và phân quyền theo role
 
