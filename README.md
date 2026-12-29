@@ -120,10 +120,49 @@ npm --prefix shop-food run db:seed
 
 ## Tài liệu đồ án
 
-| File | Nội dung |
-| --- | --- |
-| [Keycloak.pdf](docs/demo/Keycloak.pdf) | Slide thuyết trình |
-| [scenario4_ldap.mp4](docs/demo/scenario4_ldap.mp4) | Video thêm, xoá user trong Active Directory |
+Slide thuyết trình: [Keycloak.pdf](docs/demo/Keycloak.pdf) (25 trang).
+
+### 1. SSO và phân quyền theo role
+
+[scenario1_sso_rbac.mp4](docs/demo/scenario1_sso_rbac.mp4) (3:43)
+
+- Đăng nhập `buyer1` tại ShopEcommerce qua Keycloak, có nhập mã OTP.
+- Mở ShopFood: đã đăng nhập sẵn nhờ SSO, không phải nhập lại mật khẩu.
+- Mở ShopPay: Keycloak vẫn yêu cầu OTP vì ví có chính sách MFA riêng.
+- Mở Admin Portal bằng tài khoản `buyer1`: hệ thống chuyển tới trang "Truy cập bị từ chối".
+
+### 2. Chính sách xác thực và SMTP
+
+[scenario2_AuthenticationPolicies_SMTPServer.mp4](docs/demo/scenario2_AuthenticationPolicies_SMTPServer.mp4) (3:42)
+
+- Đăng ký tài khoản mới: mật khẩu thiếu chữ hoa và ký tự đặc biệt bị từ chối.
+- Tài khoản phải xác thực email trước khi sử dụng. Video có xem cấu hình SMTP trong Keycloak và email xác thực nhận được trong Gmail.
+- Dùng "Forgot Password" để đặt lại mật khẩu qua email, rồi đăng nhập bằng mật khẩu mới.
+
+### 3. Đăng nhập Google và MFA
+
+[scenario3_GoogleIdentityProvider_MFA.mp4](docs/demo/scenario3_GoogleIdentityProvider_MFA.mp4) (3:08)
+
+- Xem cấu hình Google Identity Provider trong Keycloak.
+- Đăng nhập ShopEcommerce bằng Google: tài khoản nhận role `buyer`, không cần xác thực email vì Keycloak tin cậy email từ Google.
+- Chuyển sang ShopFood bằng SSO.
+- Mở ShopPay: Keycloak yêu cầu quét mã QR và nhập OTP, sau đó mới cho vào ví.
+
+### 4. Quản lý nhân sự bằng Active Directory
+
+[scenario4_ldap.mp4](docs/demo/scenario4_ldap.mp4) (2:48)
+
+- Tạo user `ad-test` trên Windows Server bằng PowerShell.
+- Đăng nhập máy Windows 10 trong domain và Admin Portal bằng `ad-test`: user có role `pay_admin`, chỉ quản lý được `wallet-user` và `kyc-verified`.
+- Đồng bộ LDAP trong Keycloak rồi đăng nhập lại: `ad-test` không còn quyền và bị Admin Portal từ chối.
+
+### 5. Cấp role động qua KYC
+
+[scenario5_roledong_kyc.mp4](docs/demo/scenario5_roledong_kyc.mp4) (2:34)
+
+- `buyer1` nộp hồ sơ KYC trong ShopPay, trạng thái "Chờ duyệt".
+- `ad-admin` duyệt hồ sơ tại Admin Portal; hệ thống gán role `kyc-verified` qua Keycloak Admin API.
+- `buyer1` đăng xuất, đăng nhập lại kèm OTP để nhận token mới. Hồ sơ chuyển sang "Đã duyệt".
 
 ## Tài liệu kỹ thuật
 
